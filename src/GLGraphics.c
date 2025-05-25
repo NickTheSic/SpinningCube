@@ -193,7 +193,6 @@ GRAPHICS_LIB_INITIALIZE_FUNC(InitializeGraphicsLibrary)
 {
     // Throwing this here...
     // This is supposed to be for the GL specific code
-
     HWND window = GetActiveWindow();
     HDC device = GetDC(window);
 
@@ -226,7 +225,6 @@ GRAPHICS_LIB_INITIALIZE_FUNC(InitializeGraphicsLibrary)
 		}
 	}
 
-
     if (init_gl() == 0)
     {
         printf("Open GL Graphics Lib Has failed Initialized\n");
@@ -235,6 +233,13 @@ GRAPHICS_LIB_INITIALIZE_FUNC(InitializeGraphicsLibrary)
 
     GLOBAL_GL_SUCCESS = 1;
     printf("Open GL Graphics Lib Has Initialized\n");
+
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable( GL_BLEND );
+
+    glClearColor(0.0f,0.3f,0.8f,1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
     return 1;
 }
 
