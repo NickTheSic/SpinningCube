@@ -33,7 +33,7 @@ void LoadGraphicsLib(const char* LibName)
 
     if (GraphicsLib == 0)
     {
-        printf("Failed to load Graphics Lib");
+        printf("Failed to load Graphics Lib\n");
         return;    
     }
     
@@ -47,7 +47,7 @@ void LoadGraphicsLib(const char* LibName)
     }
     else
     {
-        printf("Failed to load function GraphicsLibHasLoaded");
+        printf("Failed to load function GraphicsLibHasLoaded\n");
     }
 
     if (LocalInitializeGraphicsLib)
@@ -56,7 +56,7 @@ void LoadGraphicsLib(const char* LibName)
     }
     else
     {
-        printf("Failed to load function InitializeGraphicsLib");
+        printf("Failed to load function InitializeGraphicsLib\n");
     }
 
     if (LocalFreeGraphicsLib)
@@ -65,20 +65,26 @@ void LoadGraphicsLib(const char* LibName)
     }
     else
     {
-        printf("Failed to load function FreeGraphicsLib");
+        printf("Failed to load function FreeGraphicsLib\n");
     }
 }
 
 int main(int count, char** args)
 {
-    (void)count; (void)args;
-
     // Setup stubs and try loading initial library
     {
         GraphicsLibHasLoaded = GraphicsHasLoadedStub;
         InitializeGraphicsLib = InitializeGraphicsLibraryStub;
         FreeGraphicsLib = FreeGraphicsLibraryStub;
-        LoadGraphicsLib("NullGraphics.dll");
+
+        if (count == 2)
+        {
+            LoadGraphicsLib(args[1]);
+        }
+        else
+        {
+            LoadGraphicsLib("NullGraphics.dll");
+        }
     }
 
     InitializeGraphicsLib();
