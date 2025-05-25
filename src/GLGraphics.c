@@ -5,6 +5,19 @@
 #include <Windows.h>
 #include <GL/gl.h>
 
+// define this struct here?
+// Just testing things for now
+struct win32_window
+{
+    HWND  window;
+    HDC   device;
+    //HGLRC context; // Move to GL specific code
+
+    int running;
+    //explicit padding (pointers are 8 bits, int is 4)
+    char pad[4];
+};
+
 static int GLOBAL_GL_SUCCESS = {0};
 static HGLRC GLContext = {0};
 
@@ -193,17 +206,14 @@ GRAPHICS_LIB_INITIALIZE_FUNC(InitializeGraphicsLibrary)
 {
     // Throwing this here...
     // This is supposed to be for the GL specific code
-    HWND window = GetActiveWindow();
-    HDC device = GetDC(window);
-
-	GLContext = wglCreateContext(device);
+	GLContext = wglCreateContext(window->device);
 	if (GLContext == 0)
 	{
 		NL_LOG("Unable to create wgl context");
 		return 0;
 	}
 
-	if (!wglMakeCurrent(device, GLContext))
+	if (!wglMakeCurrent(window->device, GLContext))
 	{
 		NL_LOG("Unable for wgl to Make Current device, context");
 		return 0;

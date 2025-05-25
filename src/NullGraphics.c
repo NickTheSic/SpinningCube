@@ -8,6 +8,7 @@ GRAPHICS_LIB_HAS_LOADED_FUNC(GraphicsHasLoaded)
 
 GRAPHICS_LIB_INITIALIZE_FUNC(InitializeGraphicsLibrary)
 {
+    (void)window;
     printf("Null Graphics is initilaizing\n");
     return 1;
 }

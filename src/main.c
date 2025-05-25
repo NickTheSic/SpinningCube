@@ -5,7 +5,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
 
-typedef struct win32_window win32_window;
 struct win32_window
 {
     HWND  window;
@@ -29,6 +28,8 @@ GRAPHICS_LIB_HAS_LOADED_FUNC(GraphicsHasLoadedStub)
 }
 GRAPHICS_LIB_INITIALIZE_FUNC(InitializeGraphicsLibraryStub)
 {
+    (void)window;
+
     printf("Stub Graphics Initialize Func\n");
     return 1;
 }
@@ -105,7 +106,7 @@ int main(int count, char** args)
         }
     }
 
-    if (InitializeGraphicsLib())
+    if (InitializeGraphicsLib(&g_window))
     {
         while (g_window.running)
         {
