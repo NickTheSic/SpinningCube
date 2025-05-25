@@ -8,3 +8,5 @@ PFN_GraphicsLibLoaded GraphicsLibHasLoaded;
 
 typedef void (*PFN_RenderObject)(struct RenderData*);
 PFN_RenderObject RenderObject;
+
+#endif
