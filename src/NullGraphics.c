@@ -3,7 +3,6 @@
 
 GRAPHICS_LIB_HAS_LOADED_FUNC(GraphicsHasLoaded)
 {
-    printf("Null Graphics Lib Has Loaded\n");
     return 1;
 }
 
