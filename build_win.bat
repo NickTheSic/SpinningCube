@@ -3,7 +3,7 @@ IF NOT EXIST "_build" (mkdir "_build")
 
 pushd _build
 set CommonCompilerFlags=/Wall /wd4191 /Zi /I../header
-set GraphicsLibExports=/EXPORT:GraphicsHasLoaded /EXPORT:InitializeGraphicsLibrary /EXPORT:FreeGraphicsLibrary
+set GraphicsLibExports=/EXPORT:GraphicsHasLoaded /EXPORT:InitializeGraphicsLibrary /EXPORT:FreeGraphicsLibrary /EXPORT:GraphicsRenderFrame
 
 cl %CommonCompilerFlags% /LD ../src/GLGraphics.c User32.lib gdi32.lib OpenGl32.lib /DLL -FmGLGraphicsLib.map /link %GraphicsLibExports%
 

@@ -17,3 +17,8 @@ GRAPHICS_LIB_FREE_FUNC(FreeGraphicsLibrary)
 {
     printf("Null Graphics Lib Has been freed\n");
 }
+
+GRAPHICS_LIB_RENDER_FRAME(GraphicsRenderFrame)
+{
+    
+}

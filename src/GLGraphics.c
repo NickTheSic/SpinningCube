@@ -253,6 +253,11 @@ GRAPHICS_LIB_INITIALIZE_FUNC(InitializeGraphicsLibrary)
     return 1;
 }
 
+GRAPHICS_LIB_RENDER_FRAME(GraphicsRenderFrame)
+{
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+}
+
 GRAPHICS_LIB_FREE_FUNC(FreeGraphicsLibrary)
 {
     printf("Open GL Graphics Lib Has been freed\n");

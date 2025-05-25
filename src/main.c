@@ -20,6 +20,7 @@ static win32_window g_window;
 PFN_GraphicsLibLoaded* GraphicsLibHasLoaded;
 PFN_InitializeGraphicsLib* InitializeGraphicsLib;
 PFN_FreeGraphicsLib* FreeGraphicsLib;
+FN_GraphicsRenderFrame* GraphicsRenderFrame;
 
 GRAPHICS_LIB_HAS_LOADED_FUNC(GraphicsHasLoadedStub)
 {
@@ -38,6 +39,11 @@ GRAPHICS_LIB_FREE_FUNC(FreeGraphicsLibraryStub)
     printf("Stub Graphics Free Func\n");
 }
 
+GRAPHICS_LIB_RENDER_FRAME(GraphicsRenderFrameStub)
+{
+
+}
+
 void LoadGraphicsLib(const char* LibName)
 {
     HMODULE GraphicsLib = LoadLibrary(LibName);
@@ -45,6 +51,7 @@ void LoadGraphicsLib(const char* LibName)
     PFN_GraphicsLibLoaded* LocalGraphicsLibHasLoaded;
     PFN_InitializeGraphicsLib* LocalInitializeGraphicsLib;
     PFN_FreeGraphicsLib* LocalFreeGraphicsLib;
+    FN_GraphicsRenderFrame* LocalGraphicsRenderFrame;
 
     if (GraphicsLib == 0)
     {
@@ -55,6 +62,7 @@ void LoadGraphicsLib(const char* LibName)
     LocalGraphicsLibHasLoaded = (PFN_GraphicsLibLoaded*)GetProcAddress(GraphicsLib, "GraphicsHasLoaded");
     LocalInitializeGraphicsLib = (PFN_InitializeGraphicsLib*)GetProcAddress(GraphicsLib, "InitializeGraphicsLibrary");
     LocalFreeGraphicsLib = (PFN_FreeGraphicsLib*)GetProcAddress(GraphicsLib, "FreeGraphicsLibrary");
+    LocalGraphicsRenderFrame = (FN_GraphicsRenderFrame*)GetProcAddress(GraphicsLib, "GraphicsRenderFrame");
 
     if (LocalGraphicsLibHasLoaded)
     {
@@ -82,6 +90,11 @@ void LoadGraphicsLib(const char* LibName)
     {
         printf("Failed to load function FreeGraphicsLib\n");
     }
+
+    if (LocalGraphicsRenderFrame)
+    {
+        GraphicsRenderFrame = LocalGraphicsRenderFrame;
+    }
 }
 
 int CreatePlatformWindow(void);
@@ -95,6 +108,7 @@ int main(int count, char** args)
         GraphicsLibHasLoaded = GraphicsHasLoadedStub;
         InitializeGraphicsLib = InitializeGraphicsLibraryStub;
         FreeGraphicsLib = FreeGraphicsLibraryStub;
+        GraphicsRenderFrame = GraphicsRenderFrameStub;
 
         if (count == 2)
         {
@@ -119,8 +133,11 @@ int main(int count, char** args)
 
             if (GraphicsLibHasLoaded())
             {
-                //Render something
+                GraphicsRenderFrame();
+                // Render Specific stuff?
             }
+
+            SwapBuffers(g_window.device);
         }
     }
 
