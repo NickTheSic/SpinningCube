@@ -1,2 +1,2 @@
-# SpinningCube
-A spinning cube in GL/Vulkan/DX12 with hotswappable DLL's
+# SpinningCube: The idea
+To make a spinning Cube using Open GL, Direct X and Vulkan.  A WIP program to test Swapping DLLs

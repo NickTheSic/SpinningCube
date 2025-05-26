@@ -38,7 +38,6 @@ GRAPHICS_LIB_FREE_FUNC(FreeGraphicsLibraryStub)
 {
     printf("Stub Graphics Free Func\n");
 }
-
 GRAPHICS_LIB_RENDER_FRAME(GraphicsRenderFrameStub)
 {
 
@@ -134,7 +133,6 @@ int main(int count, char** args)
             if (GraphicsLibHasLoaded())
             {
                 GraphicsRenderFrame();
-                // Render Specific stuff?
             }
 
             SwapBuffers(g_window.device);
@@ -169,6 +167,32 @@ window_proc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
 		{
             PostQuitMessage(0);
 		}break;
+
+        case WM_KEYDOWN:
+        {
+            FreeGraphicsLib();
+
+            static int graphics;
+            switch (graphics)
+            {
+                case 0:
+                    LoadGraphicsLib("NullGraphics.dll");
+                break;
+
+                case 1:
+                    LoadGraphicsLib("GLGraphics.dll");
+                break;
+
+                default:
+                    GraphicsLibHasLoaded = GraphicsHasLoadedStub;
+                    InitializeGraphicsLib = InitializeGraphicsLibraryStub;
+                    FreeGraphicsLib = FreeGraphicsLibraryStub;
+                    GraphicsRenderFrame = GraphicsRenderFrameStub;
+                    break;
+            }
+            InitializeGraphicsLib(&g_window);
+            graphics = !graphics;
+        }break;
 
         default:
         {

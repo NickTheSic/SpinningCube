@@ -261,6 +261,7 @@ GRAPHICS_LIB_RENDER_FRAME(GraphicsRenderFrame)
 GRAPHICS_LIB_FREE_FUNC(FreeGraphicsLibrary)
 {
     printf("Open GL Graphics Lib Has been freed\n");
+    GLOBAL_GL_SUCCESS = 0; // We are no longer loaded in GL
 }
 
 int init_gl(void)
