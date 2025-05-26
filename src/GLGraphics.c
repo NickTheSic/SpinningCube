@@ -1,21 +1,18 @@
 #include "GraphicsLib.h"
-#include <stdio.h>
+#include "nlDebug.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
 #include <GL/gl.h>
 
-// define this struct here?
-// Just testing things for now
+// TODO: Copied the struct instead of making a header
 struct win32_window
 {
     HWND  window;
     HDC   device;
-    //HGLRC context; // Move to GL specific code
 
     int running;
-    //explicit padding (pointers are 8 bits, int is 4)
-    char pad[4];
+    char pad[4]; //explicit padding (pointers are 8 bits, int is 4)
 };
 
 static int GLOBAL_GL_SUCCESS = {0};
@@ -193,16 +190,7 @@ PFNGLBUFFERSUBDATAPROC glBufferSubData;
 
 
 int init_gl(void);
-
-GRAPHICS_LIB_HAS_LOADED_FUNC(GraphicsHasLoaded)
-{
-    return GLOBAL_GL_SUCCESS;
-}
-
-// Copied and Pasted from my nlGameFramework repo
-#define NL_LOG(m,...) fprintf(stdout, m,##__VA_ARGS__); fprintf(stdout, "\n");
-
-GRAPHICS_LIB_INITIALIZE_FUNC(InitializeGraphicsLibrary)
+int create_HGLRC(win32_window* const window)
 {
     // Throwing this here...
     // This is supposed to be for the GL specific code
@@ -235,14 +223,30 @@ GRAPHICS_LIB_INITIALIZE_FUNC(InitializeGraphicsLibrary)
 		}
 	}
 
+    return 1;
+}
+
+GRAPHICS_LIB_HAS_LOADED_FUNC(GraphicsHasLoaded)
+{
+    return GLOBAL_GL_SUCCESS;
+}
+
+GRAPHICS_LIB_INITIALIZE_FUNC(InitializeGraphicsLibrary)
+{
+    if (create_HGLRC(window) == 0)
+    {
+        NL_LOG("Open GL Graphics Lib has failed to create GL context");
+        return 0;
+    }
+
     if (init_gl() == 0)
     {
-        printf("Open GL Graphics Lib Has failed Initialized\n");
+        NL_LOG("Open GL Graphics Lib Has failed Initialized");
         return 0;
     }
 
     GLOBAL_GL_SUCCESS = 1;
-    printf("Open GL Graphics Lib Has Initialized\n");
+    NL_LOG("Open GL Graphics Lib Has Initialized");
 
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable( GL_BLEND );
@@ -260,13 +264,14 @@ GRAPHICS_LIB_RENDER_FRAME(GraphicsRenderFrame)
 
 GRAPHICS_LIB_FREE_FUNC(FreeGraphicsLibrary)
 {
-    printf("Open GL Graphics Lib Has been freed\n");
+    NL_LOG("Open GL Graphics Lib Has been freed");
     GLOBAL_GL_SUCCESS = 0; // We are no longer loaded in GL
 }
 
+
 int init_gl(void)
 {
-#define LOAD_GL_EXTENSION(type, fn) fn = (type)wglGetProcAddress(#fn); if (fn == 0){printf("Failed to get Proc Address for %s Error: %ld\n", #fn, GetLastError()); return 0;} 
+#define LOAD_GL_EXTENSION(type, fn) fn = (type)wglGetProcAddress(#fn); if (fn == 0){NL_LOG("Failed to get Proc Address for %s Error: %ld\n", #fn, GetLastError()); return 0;} 
     {
         LOAD_GL_EXTENSION(PFNGLATTACHSHADERPROC, glAttachShader);
         LOAD_GL_EXTENSION(PFNGLBINDBUFFERPROC, glBindBuffer);

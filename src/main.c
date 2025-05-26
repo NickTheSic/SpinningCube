@@ -1,6 +1,7 @@
-#include <stdio.h>
 #include "GraphicsLib.h"
 #include <stdlib.h>
+
+#include "nlDebug.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
@@ -9,11 +10,9 @@ struct win32_window
 {
     HWND  window;
     HDC   device;
-    //HGLRC context; // Move to GL specific code
 
     int running;
-    //explicit padding (pointers are 8 bits, int is 4)
-    char pad[4];
+    char pad[4]; //explicit padding (pointers are 8 bits, int is 4)
 };
 static win32_window g_window;
 
@@ -24,19 +23,18 @@ FN_GraphicsRenderFrame* GraphicsRenderFrame;
 
 GRAPHICS_LIB_HAS_LOADED_FUNC(GraphicsHasLoadedStub)
 {
-    printf("Stub Graphics Has Loaded Func\n");
+    NL_LOG("Stub Graphics Has Loaded Func");
     return 1;
 }
 GRAPHICS_LIB_INITIALIZE_FUNC(InitializeGraphicsLibraryStub)
 {
     (void)window;
-
-    printf("Stub Graphics Initialize Func\n");
+    NL_LOG("Stub Graphics Initialize Func");
     return 1;
 }
 GRAPHICS_LIB_FREE_FUNC(FreeGraphicsLibraryStub)
 {
-    printf("Stub Graphics Free Func\n");
+    NL_LOG("Stub Graphics Free Func");
 }
 GRAPHICS_LIB_RENDER_FRAME(GraphicsRenderFrameStub)
 {
@@ -54,7 +52,7 @@ void LoadGraphicsLib(const char* LibName)
 
     if (GraphicsLib == 0)
     {
-        printf("Failed to load Graphics Lib\n");
+        NL_LOG("Failed to load Graphics Lib");
         return;    
     }
     
@@ -69,7 +67,7 @@ void LoadGraphicsLib(const char* LibName)
     }
     else
     {
-        printf("Failed to load function GraphicsLibHasLoaded\n");
+        NL_LOG("Failed to load function GraphicsLibHasLoaded");
     }
 
     if (LocalInitializeGraphicsLib)
@@ -78,7 +76,7 @@ void LoadGraphicsLib(const char* LibName)
     }
     else
     {
-        printf("Failed to load function InitializeGraphicsLib\n");
+        NL_LOG("Failed to load function InitializeGraphicsLib");
     }
 
     if (LocalFreeGraphicsLib)
@@ -87,7 +85,7 @@ void LoadGraphicsLib(const char* LibName)
     }
     else
     {
-        printf("Failed to load function FreeGraphicsLib\n");
+        NL_LOG("Failed to load function FreeGraphicsLib");
     }
 
     if (LocalGraphicsRenderFrame)
@@ -192,6 +190,7 @@ window_proc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
             }
             InitializeGraphicsLib(&g_window);
             graphics = !graphics;
+
         }break;
 
         default:

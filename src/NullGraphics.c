@@ -1,5 +1,5 @@
 #include "GraphicsLib.h"
-#include <stdio.h>
+#include "nlDebug.h"
 
 GRAPHICS_LIB_HAS_LOADED_FUNC(GraphicsHasLoaded)
 {
