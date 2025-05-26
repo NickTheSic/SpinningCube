@@ -13,9 +13,9 @@ typedef struct win32_window win32_window;
 #define GRAPHICS_LIB_FREE_FUNC(name) void name(void)
 #define GRAPHICS_LIB_RENDER_FRAME(name) void name(void)
 
-typedef GRAPHICS_LIB_HAS_LOADED_FUNC(PFN_GraphicsLibLoaded);
-typedef GRAPHICS_LIB_INITIALIZE_FUNC(PFN_InitializeGraphicsLib);
-typedef GRAPHICS_LIB_FREE_FUNC(PFN_FreeGraphicsLib);
+typedef GRAPHICS_LIB_HAS_LOADED_FUNC(FN_GraphicsLibLoaded);
+typedef GRAPHICS_LIB_INITIALIZE_FUNC(FN_InitializeGraphicsLib);
+typedef GRAPHICS_LIB_FREE_FUNC(FN_FreeGraphicsLib);
 typedef GRAPHICS_LIB_RENDER_FRAME(FN_GraphicsRenderFrame);
 
 #endif

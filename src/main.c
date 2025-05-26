@@ -16,9 +16,9 @@ struct win32_window
 };
 static win32_window g_window;
 
-PFN_GraphicsLibLoaded* GraphicsLibHasLoaded;
-PFN_InitializeGraphicsLib* InitializeGraphicsLib;
-PFN_FreeGraphicsLib* FreeGraphicsLib;
+FN_GraphicsLibLoaded* GraphicsLibHasLoaded;
+FN_InitializeGraphicsLib* InitializeGraphicsLib;
+FN_FreeGraphicsLib* FreeGraphicsLib;
 FN_GraphicsRenderFrame* GraphicsRenderFrame;
 
 GRAPHICS_LIB_HAS_LOADED_FUNC(GraphicsHasLoadedStub)
@@ -45,9 +45,9 @@ void LoadGraphicsLib(const char* LibName)
 {
     HMODULE GraphicsLib = LoadLibrary(LibName);
 
-    PFN_GraphicsLibLoaded* LocalGraphicsLibHasLoaded;
-    PFN_InitializeGraphicsLib* LocalInitializeGraphicsLib;
-    PFN_FreeGraphicsLib* LocalFreeGraphicsLib;
+    FN_GraphicsLibLoaded* LocalGraphicsLibHasLoaded;
+    FN_InitializeGraphicsLib* LocalInitializeGraphicsLib;
+    FN_FreeGraphicsLib* LocalFreeGraphicsLib;
     FN_GraphicsRenderFrame* LocalGraphicsRenderFrame;
 
     if (GraphicsLib == 0)
@@ -56,9 +56,9 @@ void LoadGraphicsLib(const char* LibName)
         return;    
     }
     
-    LocalGraphicsLibHasLoaded = (PFN_GraphicsLibLoaded*)GetProcAddress(GraphicsLib, "GraphicsHasLoaded");
-    LocalInitializeGraphicsLib = (PFN_InitializeGraphicsLib*)GetProcAddress(GraphicsLib, "InitializeGraphicsLibrary");
-    LocalFreeGraphicsLib = (PFN_FreeGraphicsLib*)GetProcAddress(GraphicsLib, "FreeGraphicsLibrary");
+    LocalGraphicsLibHasLoaded = (FN_GraphicsLibLoaded*)GetProcAddress(GraphicsLib, "GraphicsHasLoaded");
+    LocalInitializeGraphicsLib = (FN_InitializeGraphicsLib*)GetProcAddress(GraphicsLib, "InitializeGraphicsLibrary");
+    LocalFreeGraphicsLib = (FN_FreeGraphicsLib*)GetProcAddress(GraphicsLib, "FreeGraphicsLibrary");
     LocalGraphicsRenderFrame = (FN_GraphicsRenderFrame*)GetProcAddress(GraphicsLib, "GraphicsRenderFrame");
 
     if (LocalGraphicsLibHasLoaded)
