@@ -1,6 +1,7 @@
-#include <stdio.h>
 #include "GraphicsLib.h"
 #include <stdlib.h>
+
+#include "nlDebug.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
@@ -9,36 +10,32 @@ struct win32_window
 {
     HWND  window;
     HDC   device;
-    //HGLRC context; // Move to GL specific code
 
     int running;
-    //explicit padding (pointers are 8 bits, int is 4)
-    char pad[4];
+    char pad[4]; //explicit padding (pointers are 8 bits, int is 4)
 };
 static win32_window g_window;
 
-PFN_GraphicsLibLoaded* GraphicsLibHasLoaded;
-PFN_InitializeGraphicsLib* InitializeGraphicsLib;
-PFN_FreeGraphicsLib* FreeGraphicsLib;
+FN_GraphicsLibLoaded* GraphicsLibHasLoaded;
+FN_InitializeGraphicsLib* InitializeGraphicsLib;
+FN_FreeGraphicsLib* FreeGraphicsLib;
 FN_GraphicsRenderFrame* GraphicsRenderFrame;
 
 GRAPHICS_LIB_HAS_LOADED_FUNC(GraphicsHasLoadedStub)
 {
-    printf("Stub Graphics Has Loaded Func\n");
+    NL_LOG("Stub Graphics Has Loaded Func");
     return 1;
 }
 GRAPHICS_LIB_INITIALIZE_FUNC(InitializeGraphicsLibraryStub)
 {
     (void)window;
-
-    printf("Stub Graphics Initialize Func\n");
+    NL_LOG("Stub Graphics Initialize Func");
     return 1;
 }
 GRAPHICS_LIB_FREE_FUNC(FreeGraphicsLibraryStub)
 {
-    printf("Stub Graphics Free Func\n");
+    NL_LOG("Stub Graphics Free Func");
 }
-
 GRAPHICS_LIB_RENDER_FRAME(GraphicsRenderFrameStub)
 {
 
@@ -48,20 +45,20 @@ void LoadGraphicsLib(const char* LibName)
 {
     HMODULE GraphicsLib = LoadLibrary(LibName);
 
-    PFN_GraphicsLibLoaded* LocalGraphicsLibHasLoaded;
-    PFN_InitializeGraphicsLib* LocalInitializeGraphicsLib;
-    PFN_FreeGraphicsLib* LocalFreeGraphicsLib;
+    FN_GraphicsLibLoaded* LocalGraphicsLibHasLoaded;
+    FN_InitializeGraphicsLib* LocalInitializeGraphicsLib;
+    FN_FreeGraphicsLib* LocalFreeGraphicsLib;
     FN_GraphicsRenderFrame* LocalGraphicsRenderFrame;
 
     if (GraphicsLib == 0)
     {
-        printf("Failed to load Graphics Lib\n");
+        NL_LOG("Failed to load Graphics Lib");
         return;    
     }
     
-    LocalGraphicsLibHasLoaded = (PFN_GraphicsLibLoaded*)GetProcAddress(GraphicsLib, "GraphicsHasLoaded");
-    LocalInitializeGraphicsLib = (PFN_InitializeGraphicsLib*)GetProcAddress(GraphicsLib, "InitializeGraphicsLibrary");
-    LocalFreeGraphicsLib = (PFN_FreeGraphicsLib*)GetProcAddress(GraphicsLib, "FreeGraphicsLibrary");
+    LocalGraphicsLibHasLoaded = (FN_GraphicsLibLoaded*)GetProcAddress(GraphicsLib, "GraphicsHasLoaded");
+    LocalInitializeGraphicsLib = (FN_InitializeGraphicsLib*)GetProcAddress(GraphicsLib, "InitializeGraphicsLibrary");
+    LocalFreeGraphicsLib = (FN_FreeGraphicsLib*)GetProcAddress(GraphicsLib, "FreeGraphicsLibrary");
     LocalGraphicsRenderFrame = (FN_GraphicsRenderFrame*)GetProcAddress(GraphicsLib, "GraphicsRenderFrame");
 
     if (LocalGraphicsLibHasLoaded)
@@ -70,7 +67,7 @@ void LoadGraphicsLib(const char* LibName)
     }
     else
     {
-        printf("Failed to load function GraphicsLibHasLoaded\n");
+        NL_LOG("Failed to load function GraphicsLibHasLoaded");
     }
 
     if (LocalInitializeGraphicsLib)
@@ -79,7 +76,7 @@ void LoadGraphicsLib(const char* LibName)
     }
     else
     {
-        printf("Failed to load function InitializeGraphicsLib\n");
+        NL_LOG("Failed to load function InitializeGraphicsLib");
     }
 
     if (LocalFreeGraphicsLib)
@@ -88,7 +85,7 @@ void LoadGraphicsLib(const char* LibName)
     }
     else
     {
-        printf("Failed to load function FreeGraphicsLib\n");
+        NL_LOG("Failed to load function FreeGraphicsLib");
     }
 
     if (LocalGraphicsRenderFrame)
@@ -134,7 +131,6 @@ int main(int count, char** args)
             if (GraphicsLibHasLoaded())
             {
                 GraphicsRenderFrame();
-                // Render Specific stuff?
             }
 
             SwapBuffers(g_window.device);
@@ -169,6 +165,33 @@ window_proc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
 		{
             PostQuitMessage(0);
 		}break;
+
+        case WM_KEYDOWN:
+        {
+            FreeGraphicsLib();
+
+            static int graphics;
+            switch (graphics)
+            {
+                case 0:
+                    LoadGraphicsLib("NullGraphics.dll");
+                break;
+
+                case 1:
+                    LoadGraphicsLib("GLGraphics.dll");
+                break;
+
+                default:
+                    GraphicsLibHasLoaded = GraphicsHasLoadedStub;
+                    InitializeGraphicsLib = InitializeGraphicsLibraryStub;
+                    FreeGraphicsLib = FreeGraphicsLibraryStub;
+                    GraphicsRenderFrame = GraphicsRenderFrameStub;
+                    break;
+            }
+            InitializeGraphicsLib(&g_window);
+            graphics = !graphics;
+
+        }break;
 
         default:
         {
